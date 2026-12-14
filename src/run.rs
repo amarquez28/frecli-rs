@@ -49,42 +49,39 @@ pub fn run(commands: Vec<Command>) -> Result<(), FrecliError> {
         queue!(stdout, cursor::MoveToColumn(0))?;
         draw_table(&mut stdout, &commands, selected)?;
         stdout.flush()?;
-        match read()? {
-            Event::Key(event) => match event.code {
-                KeyCode::Esc => break,
-                KeyCode::Char('c') if event.modifiers.contains(KeyModifiers::CONTROL) => break,
-                KeyCode::Char('q') => break,
-                KeyCode::Up => {
-                    if selected > 0 {
-                        selected -= 1;
-                    }
+        if let Event::Key(event) = read()? { match event.code {
+            KeyCode::Esc => break,
+            KeyCode::Char('c') if event.modifiers.contains(KeyModifiers::CONTROL) => break,
+            KeyCode::Char('q') => break,
+            KeyCode::Up => {
+                if selected > 0 {
+                    selected = selected.saturating_sub(1);
                 }
-                KeyCode::Down => {
-                    if selected + 1 < commands.len() {
-                        selected += 1;
-                    }
+            }
+            KeyCode::Down => {
+                if selected + 1 < commands.len() {
+                    selected += 1;
                 }
-                KeyCode::Char(c @ '0'..='9') => {
-                    if let Some(index) = c.to_digit(10) {
-                        if index < commands.len() as u32 {
-                            selected = index as usize;
-                        }
-                    }
+            }
+            KeyCode::Char(c @ '0'..='9') => {
+                if let Some(index) = c.to_digit(10)
+                    && index < commands.len() as u32
+                {
+                    selected = index as usize;
                 }
-                KeyCode::Enter => {
-                    let cmd = &commands[selected].text;
-                    fs::write(&choice_path, format!("RUN:{}", cmd))?;
-                    break;
-                }
-                KeyCode::Char('p') => {
-                    let cmd = &commands[selected].text;
-                    fs::write(&choice_path, format!("PASTE:{}", cmd))?;
-                    break;
-                }
-                _ => (),
-            },
+            }
+            KeyCode::Enter => {
+                let cmd = &commands[selected].text;
+                fs::write(&choice_path, format!("RUN:{}", cmd))?;
+                break;
+            }
+            KeyCode::Char('p') => {
+                let cmd = &commands[selected].text;
+                fs::write(&choice_path, format!("PASTE:{}", cmd))?;
+                break;
+            }
             _ => (),
-        }
+        } }
     }
     Ok(())
 }

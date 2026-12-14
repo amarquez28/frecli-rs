@@ -50,9 +50,14 @@ pub fn init_db() -> Result<(), FrecliError> {
     let ignore_file = ignore();
     fs::create_dir_all(db_file.parent().unwrap())?;
     fs::create_dir_all(ignore_file.parent().unwrap())?;
-    OpenOptions::new().create(true).write(true).open(&db_file)?;
     OpenOptions::new()
         .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&db_file)?;
+    OpenOptions::new()
+        .create(true)
+        .truncate(false)
         .write(true)
         .open(&ignore_file)?;
     let conn = Connection::open(&db_file)?;
@@ -87,10 +92,12 @@ pub fn log_ignore_command(pattern: Vec<String>) -> Result<(), FrecliError> {
         .open(&ignore_file)?;
     let curr_ignore_list = get_ignored()?;
     for line in pattern {
-        if curr_ignore_list.contains(&line){
-            println!("Ignore command \"{}\" already in the Ignore command list: Skipping it", line);
-        }
-        else{
+        if curr_ignore_list.contains(&line) {
+            println!(
+                "Ignore command \"{}\" already in the Ignore command list: Skipping it",
+                line
+            );
+        } else {
             writeln!(writer, "{line}")?;
             println!("Successfully added ignore command");
         }
