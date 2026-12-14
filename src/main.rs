@@ -7,7 +7,7 @@ mod update;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
-enum CLA {
+enum Cla {
     #[command(about = "Log the command to the DB")]
     Log { command: String },
     #[command(about = "Show top n commands, default is 10")]
@@ -53,27 +53,27 @@ enum IgnoreAction {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let args = CLA::parse();
+    let args = Cla::parse();
     db::init_db()?;
 
     match args {
-        CLA::Log { command } => {
+        Cla::Log { command } => {
             db::log_command(command)?;
             Ok(())
         }
-        CLA::Prune { older_than } => {
+        Cla::Prune { older_than } => {
             db::prune_commands(older_than)?;
             Ok(())
         }
-        CLA::Run { limit } => {
+        Cla::Run { limit } => {
             run::run_wrapper(db::get_commands(limit)?)?;
             Ok(())
         }
-        CLA::Stats { limit } => {
+        Cla::Stats { limit } => {
             display::display_commands(db::get_commands(limit)?);
             Ok(())
         }
-        CLA::Ignore { action } => {
+        Cla::Ignore { action } => {
             match action {
                 IgnoreAction::Add { pattern } => db::log_ignore_command(pattern)?,
                 IgnoreAction::List => display::display_ignored(db::get_ignored()?),
@@ -81,11 +81,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
             Ok(())
         }
-        CLA::Clear => {
+        Cla::Clear => {
             db::clear()?;
             Ok(())
         }
-        CLA::Update { force } => {
+        Cla::Update { force } => {
             update::handle_update(force)?;
             Ok(())
         }
